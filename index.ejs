@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lakeside Medical Clinic offers welcoming, expert healthcare in JLT, Dubai.">
+    <title><%= clinicName %> | <%= area %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/site.css">
+  </head>
+  <body>
+    <%- include("partials/header", { clinicName, area }) %>
+
+    <main>
+      <section class="hero-section" id="home">
+        <div class="container">
+          <div class="row align-items-center min-vh-hero">
+            <div class="col-lg-7">
+              <span class="eyebrow"><i class="bi bi-heart-pulse-fill me-2"></i>Your neighbourhood clinic</span>
+              <h1 class="display-3 fw-bold mt-3"><%= clinicName %></h1>
+              <p class="hero-tagline">Expert care, close to home.</p>
+              <p class="hero-copy">Thoughtful, trusted healthcare for every stage of life, right here in <%= area %>.</p>
+              <a class="btn btn-primary btn-lg rounded-pill px-4" href="/booking">
+                Book an appointment <i class="bi bi-arrow-right ms-2"></i>
+              </a>
+            </div>
+            <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+              <div class="hero-art" aria-hidden="true">
+                <i class="bi bi-heart-pulse"></i>
+                <span class="hero-orbit orbit-one"></span>
+                <span class="hero-orbit orbit-two"></span>
+                <span class="hero-dot"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-padding" id="specialties">
+        <div class="container">
+          <div class="section-heading text-center">
+            <span class="eyebrow">Care for the whole you</span>
+            <h2 class="section-title">Our Specialties</h2>
+            <p class="section-intro">A friendly team and expert care, all in one convenient place.</p>
+          </div>
+          <div class="row g-4 mt-2">
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card h-100">
+                <div class="specialty-icon"><i class="bi bi-person-heart"></i></div>
+                <h3>General Physician</h3>
+                <p>Everyday health advice, check-ups, and care for all ages.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card h-100">
+                <div class="specialty-icon"><i class="bi bi-ear"></i></div>
+                <h3>ENT</h3>
+                <p>Expert support for ear, nose, and throat health.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card h-100">
+                <div class="specialty-icon"><i class="bi bi-emoji-smile"></i></div>
+                <h3>Dentist</h3>
+                <p>Gentle dental care to keep your smile healthy and bright.</p>
+              </article>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <article class="specialty-card h-100">
+                <div class="specialty-icon"><i class="bi bi-heart-pulse"></i></div>
+                <h3>Cardiologist</h3>
+                <p>Specialist heart care focused on your long-term wellbeing.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section section-padding" id="about">
+        <div class="container">
+          <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+              <div class="about-art" aria-hidden="true">
+                <div class="about-art-circle"><i class="bi bi-hospital"></i></div>
+                <span class="about-art-plus plus-one">+</span>
+                <span class="about-art-plus plus-two">+</span>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <span class="eyebrow">A healthier community</span>
+              <h2 class="section-title">About Us</h2>
+              <p class="about-copy">At Lakeside Medical Clinic, we believe great healthcare starts with listening. Our approachable clinicians bring experience and compassion together to make every visit feel personal.</p>
+              <p class="about-copy mb-0">Whether you need a routine check-up or specialist advice, we're here to help you and your family feel your best—close to home in JLT.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-padding contact-section" id="contact">
+        <div class="container">
+          <div class="section-heading text-center">
+            <span class="eyebrow">We’re here for you</span>
+            <h2 class="section-title">Get in touch</h2>
+            <p class="section-intro">Have a question or ready to book? We’d love to hear from you.</p>
+          </div>
+          <div class="row g-4 mt-2 justify-content-center">
+            <div class="col-md-4">
+              <div class="contact-card h-100">
+                <div class="contact-icon"><i class="bi bi-geo-alt"></i></div>
+                <h3>Visit us</h3>
+                <p>Cluster X, JLT, Dubai</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="contact-card h-100">
+                <div class="contact-icon"><i class="bi bi-telephone"></i></div>
+                <h3>Call us</h3>
+                <p>+971 4 XXX XXXX</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="contact-card h-100">
+                <div class="contact-icon"><i class="bi bi-clock"></i></div>
+                <h3>Opening hours</h3>
+                <p>Mon–Sat, 9am–9pm<br>Closed Sunday</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <%- include("partials/footer", { clinicName, isBooking }) %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

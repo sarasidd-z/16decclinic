@@ -1,0 +1,9 @@
+<dl class="booking-summary">
+  <div><dt>Specialty</dt><dd><%= values.specialty %></dd></div>
+  <div><dt>Doctor</dt><dd><%= doctorsBySpecialty[values.specialty] %></dd></div>
+  <div><dt>Date</dt><dd><%= new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${values.date}T12:00:00Z`)) %></dd></div>
+  <div><dt>Time</dt><dd><%= slots.find((slot) => slot.value === values.time).label %></dd></div>
+  <div><dt>Patient</dt><dd><%= values.patientName %></dd></div>
+  <div><dt>Phone</dt><dd><%= values.phone %></dd></div>
+  <div><dt>Email</dt><dd><%= values.email %></dd></div>
+</dl>

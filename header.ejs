@@ -1,0 +1,25 @@
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="<%= isBooking ? '/' : '#home' %>">
+        <span class="brand-mark" aria-hidden="true">
+          <i class="bi bi-heart-pulse-fill"></i>
+          <span class="brand-mark-plus"><i class="bi bi-plus-lg"></i></span>
+        </span>
+        <span><strong><%= clinicName %></strong><small><%= area %></small></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <li class="nav-item"><a class="nav-link" href="<%= isBooking ? '/#home' : '#home' %>">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="<%= isBooking ? '/#specialties' : '#specialties' %>">Specialties</a></li>
+          <li class="nav-item"><a class="nav-link" href="<%= isBooking ? '/#about' : '#about' %>">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="<%= isBooking ? '/#contact' : '#contact' %>">Contact</a></li>
+          <li class="nav-item"><a class="btn btn-outline-primary rounded-pill px-4 mt-2 mt-lg-0" href="/booking">Book an appointment</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

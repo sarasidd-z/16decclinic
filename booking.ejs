@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Book an appointment at <%= clinicName %> in <%= area %>.">
+    <title>Book an appointment | <%= clinicName %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/site.css">
+  </head>
+  <body>
+    <%- include("partials/header", { clinicName, area, isBooking }) %>
+
+    <main class="booking-page">
+      <div class="container">
+        <div class="booking-shell">
+          <div class="booking-heading">
+            <span class="eyebrow">Lakeside Medical Clinic · <%= area %></span>
+            <h1 class="section-title">Book an appointment</h1>
+            <p class="section-intro">Choose your care, then tell us how to reach you.</p>
+          </div>
+
+          <ol class="booking-progress" aria-label="Booking steps">
+            <% ["Specialty", "Doctor", "Date & time", "Your details"].forEach((label, index) => { %>
+              <li class="<%= activeStep >= index + 1 ? 'is-active' : '' %>">
+                <span><%= index + 1 %></span><small><%= label %></small>
+              </li>
+            <% }); %>
+          </ol>
+
+          <% if (summary) { %>
+            <section class="booking-summary-panel">
+              <span class="eyebrow">Please review</span>
+              <h2 class="h3 mt-2">Appointment summary</h2>
+              <%- include("partials/booking-summary", { values, doctorsBySpecialty, slots }) %>
+              <p class="booking-note"><i class="bi bi-info-circle me-2"></i>Review your details before saving this appointment.</p>
+              <form action="/booking/confirm" method="post" class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                <% Object.entries(values).forEach(([name, value]) => { %>
+                  <input type="hidden" name="<%= name %>" value="<%= value %>">
+                <% }); %>
+                <button class="btn btn-primary btn-lg rounded-pill px-4" type="submit">Confirm booking <i class="bi bi-arrow-right ms-2"></i></button>
+                <a class="btn btn-outline-primary btn-lg rounded-pill px-4" href="/booking">Start over</a>
+              </form>
+            </section>
+          <% } else { %>
+            <% if (Object.keys(errors).length > 0) { %>
+              <div class="alert alert-danger" role="alert">
+                Please review the highlighted information and try again.
+              </div>
+            <% } %>
+            <form action="/booking" method="post" id="bookingForm" data-active-step="<%= activeStep %>">
+              <section class="booking-panel" data-step="1">
+                <h2>What would you like help with?</h2>
+                <p class="booking-hint">Choose a specialty to see the right clinician.</p>
+                <label class="form-label" for="specialty">Specialty</label>
+                <select class="form-select form-select-lg <%= errors.specialty ? 'is-invalid' : '' %>" id="specialty" name="specialty" required>
+                  <option value="">Select a specialty</option>
+                  <% specialties.forEach((specialty) => { %>
+                    <option value="<%= specialty %>" <%= values.specialty === specialty ? 'selected' : '' %>><%= specialty %></option>
+                  <% }); %>
+                </select>
+                <% if (errors.specialty) { %><div class="invalid-feedback"><%= errors.specialty %></div><% } %>
+              </section>
+
+              <section class="booking-panel" data-step="2" hidden>
+                <h2>Choose your doctor</h2>
+                <p class="booking-hint">Your selected specialty is matched with its clinician.</p>
+                <label class="form-label" for="doctor">Doctor</label>
+                <select class="form-select form-select-lg <%= errors.doctor ? 'is-invalid' : '' %>" id="doctor" name="doctor" required>
+                  <option value="">Select a doctor</option>
+                  <% Object.entries(doctorsBySpecialty).forEach(([specialty, doctor]) => { %>
+                    <option value="<%= doctor %>" data-specialty="<%= specialty %>" <%= values.doctor === doctor ? 'selected' : '' %>><%= doctor %></option>
+                  <% }); %>
+                </select>
+                <% if (errors.doctor) { %><div class="invalid-feedback"><%= errors.doctor %></div><% } %>
+              </section>
+
+              <section class="booking-panel" data-step="3" hidden>
+                <h2>Pick a date and time</h2>
+                <p class="booking-hint">Appointments are available Monday to Saturday, 9am–9pm.</p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="date">Appointment date</label>
+                    <input class="form-control form-control-lg <%= errors.date ? 'is-invalid' : '' %>" id="date" name="date" type="date" min="<%= minDate %>" value="<%= values.date %>" required>
+                    <% if (errors.date) { %><div class="invalid-feedback"><%= errors.date %></div><% } %>
+                    <div class="form-text">Sundays are unavailable.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="time">Available time</label>
+                    <select class="form-select form-select-lg <%= errors.time ? 'is-invalid' : '' %>" id="time" name="time" required>
+                      <option value="">Select a time</option>
+                      <% slots.forEach((slot) => { %>
+                        <option value="<%= slot.value %>" <%= values.time === slot.value ? 'selected' : '' %>><%= slot.label %></option>
+                      <% }); %>
+                    </select>
+                    <% if (errors.time) { %><div class="invalid-feedback"><%= errors.time %></div><% } %>
+                    <div class="form-text">30-minute appointment slots.</div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="booking-panel" data-step="4" hidden>
+                <h2>Your contact details</h2>
+                <p class="booking-hint">We’ll use these details to follow up about your request.</p>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label" for="patientName">Full name</label>
+                    <input class="form-control form-control-lg <%= errors.patientName ? 'is-invalid' : '' %>" id="patientName" name="patientName" type="text" autocomplete="name" minlength="2" maxlength="100" value="<%= values.patientName %>" required>
+                    <% if (errors.patientName) { %><div class="invalid-feedback"><%= errors.patientName %></div><% } %>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="phone">Phone number</label>
+                    <input class="form-control form-control-lg <%= errors.phone ? 'is-invalid' : '' %>" id="phone" name="phone" type="tel" autocomplete="tel" minlength="7" maxlength="20" value="<%= values.phone %>" required>
+                    <% if (errors.phone) { %><div class="invalid-feedback"><%= errors.phone %></div><% } %>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="email">Email address</label>
+                    <input class="form-control form-control-lg <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= values.email %>" required>
+                    <% if (errors.email) { %><div class="invalid-feedback"><%= errors.email %></div><% } %>
+                  </div>
+                </div>
+              </section>
+
+              <div class="booking-controls">
+                <button class="btn btn-outline-primary rounded-pill px-4" id="backButton" type="button" hidden><i class="bi bi-arrow-left me-2"></i>Back</button>
+                <span class="flex-grow-1"></span>
+                <button class="btn btn-primary rounded-pill px-4" id="nextButton" type="button">Continue <i class="bi bi-arrow-right ms-2"></i></button>
+                <button class="btn btn-primary rounded-pill px-4" id="reviewButton" type="submit" hidden>Review appointment <i class="bi bi-arrow-right ms-2"></i></button>
+              </div>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </main>
+
+    <%- include("partials/footer", { clinicName, isBooking }) %>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <% if (!summary) { %>
+      <script>
+        (() => {
+          const form = document.getElementById("bookingForm");
+          const panels = [...form.querySelectorAll(".booking-panel")];
+          const specialty = document.getElementById("specialty");
+          const doctor = document.getElementById("doctor");
+          const date = document.getElementById("date");
+          const phone = document.getElementById("phone");
+          const backButton = document.getElementById("backButton");
+          const nextButton = document.getElementById("nextButton");
+          const reviewButton = document.getElementById("reviewButton");
+          let currentStep = Number(form.dataset.activeStep) || 1;
+
+          function updateDoctors() {
+            const selectedDoctor = doctor.value;
+            [...doctor.options].forEach((option) => {
+              if (!option.dataset.specialty) return;
+              option.hidden = option.dataset.specialty !== specialty.value;
+              option.disabled = option.hidden;
+            });
+            if (selectedDoctor && doctor.selectedOptions[0].disabled) doctor.value = "";
+          }
+
+          function updateDateValidity() {
+            if (!date.value) {
+              date.setCustomValidity("");
+              return;
+            }
+            const weekday = new Date(`${date.value}T00:00:00Z`).getUTCDay();
+            date.setCustomValidity(weekday === 0 ? "The clinic is closed on Sundays. Choose another date." : "");
+          }
+
+          function updatePhoneValidity() {
+            if (!phone.value) {
+              phone.setCustomValidity("");
+              return;
+            }
+            const digits = phone.value.replace(/\D/g, "").length;
+            const valid = /^\+?[\d\s().-]{7,20}$/.test(phone.value.trim()) && digits >= 7 && digits <= 15;
+            phone.setCustomValidity(valid ? "" : "Enter a valid phone number, including country code if needed.");
+          }
+
+          function showStep(step) {
+            currentStep = step;
+            panels.forEach((panel) => { panel.hidden = Number(panel.dataset.step) !== step; });
+            backButton.hidden = step === 1;
+            nextButton.hidden = step === panels.length;
+            reviewButton.hidden = step !== panels.length;
+            document.querySelectorAll(".booking-progress li").forEach((item, index) => {
+              item.classList.toggle("is-active", index < step);
+            });
+          }
+
+          function currentPanelIsValid() {
+            updateDateValidity();
+            updatePhoneValidity();
+            const inputs = [...panels[currentStep - 1].querySelectorAll("input, select")];
+            const invalidInput = inputs.find((input) => !input.checkValidity());
+            if (invalidInput) {
+              invalidInput.reportValidity();
+              invalidInput.focus();
+              return false;
+            }
+            return true;
+          }
+
+          specialty.addEventListener("change", updateDoctors);
+          date.addEventListener("input", updateDateValidity);
+          date.addEventListener("change", updateDateValidity);
+          phone.addEventListener("input", updatePhoneValidity);
+          nextButton.addEventListener("click", () => {
+            if (currentPanelIsValid()) showStep(Math.min(currentStep + 1, panels.length));
+          });
+          backButton.addEventListener("click", () => showStep(Math.max(currentStep - 1, 1)));
+          form.addEventListener("submit", (event) => {
+            updateDateValidity();
+            if (!currentPanelIsValid()) event.preventDefault();
+          });
+          updateDoctors();
+          showStep(currentStep);
+        })();
+      </script>
+    <% } %>
+  </body>
+</html>
